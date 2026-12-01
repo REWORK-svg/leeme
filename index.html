@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Adri</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Paleta neutra cálida y luminosa (lino, arcilla suave y terracota apagado) */
+      --bg-color: #ebe4d8;
+      --bg-accent: #dcd2c0;
+      --env-body: #dfd3c3;
+      --env-flap: #cfc0ac;
+      --env-pocket: #d8cab8;
+      --env-shadow: rgba(82, 66, 50, 0.22);
+      --seal-color: #9c6654;
+      --seal-highlight: #b57b68;
+      --paper-bg: #fcfaf6;
+      --paper-border: #e3d9ca;
+      --text-main: #38302a;
+      --text-muted: #7a6a5e;
+      --scroll-track: #efe8dd;
+      --scroll-thumb: #b59e8c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, var(--bg-color) 0%, var(--bg-accent) 100%);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: var(--text-main);
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    /* Contenedor del sobre cerrado */
+    .envelope-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.6s ease, opacity 0.5s ease;
+    }
+
+    body.is-open .envelope-stage {
+      transform: translateY(35px) scale(0.92);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 340px;
+      height: 220px;
+      cursor: pointer;
+      perspective: 1000px;
+      transition: transform 0.3s ease;
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-4px);
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background-color: var(--env-body);
+      border-radius: 8px;
+      box-shadow: 0 20px 45px var(--env-shadow);
+      z-index: 1;
+    }
+
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .envelope-pocket::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+      background-color: var(--env-pocket);
+      border-radius: 0 0 8px 8px;
+    }
+
+    .envelope-pocket::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-color: #d1c1ad;
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+      border-radius: 0 0 8px 8px;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 125px;
+      background-color: var(--env-flap);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s linear 0.25s;
+      z-index: 4;
+      border-radius: 8px 8px 0 0;
+    }
+
+    body.is-open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 92px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, var(--seal-highlight), var(--seal-color));
+      box-shadow: 0 6px 14px rgba(82, 50, 40, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.28);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fcfaf6;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 600;
+      font-style: italic;
+      letter-spacing: 1px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .envelope-wrapper:hover .wax-seal {
+      transform: translateX(-50%) scale(1.07);
+    }
+
+    body.is-open .wax-seal {
+      opacity: 0;
+    }
+
+    .tap-instruction {
+      margin-top: 24px;
+      color: var(--text-muted);
+      font-size: 1.08rem;
+      letter-spacing: 0.03em;
+      font-style: italic;
+      transition: opacity 0.3s ease;
+    }
+
+    body.is-open .tap-instruction {
+      opacity: 0;
+    }
+
+    /* Hoja de carta centrada en pantalla al abrirse */
+    .letter-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(45px) scale(0.95);
+      transition: opacity 0.5s ease 0.25s, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+    }
+
+    body.is-open .letter-overlay {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .letter {
+      width: min(92vw, 660px);
+      height: min(86vh, 720px);
+      background-color: var(--paper-bg);
+      border: 1px solid var(--paper-border);
+      border-radius: 8px;
+      padding: 28px 34px;
+      box-shadow: 0 24px 60px rgba(72, 56, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .letter-header {
+      border-bottom: 1px solid var(--paper-border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-shrink: 0;
+    }
+
+    .letter-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.85rem;
+      font-weight: 600;
+      font-style: italic;
+      color: var(--seal-color);
+      letter-spacing: 0.03em;
+    }
+
+    .scroll-hint {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* Área de desplazamiento ("carrizo") con tipografía literaria */
+    .letter-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 16px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      line-height: 1.75;
+      font-size: 1.24rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      text-align: justify;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+    }
+
+    .letter-scroll::-webkit-scrollbar {
+      width: 7px;
+    }
+
+    .letter-scroll::-webkit-scrollbar-track {
+      background: var(--scroll-track);
+      border-radius: 10px;
+    }
+
+    .letter-scroll::-webkit-scrollbar-thumb {
+      background: var(--scroll-thumb);
+      border-radius: 10px;
+    }
+
+    .letter-scroll::-webkit-scrollbar-thumb:hover {
+      background: var(--seal-color);
+    }
+
+    .letter-scroll p {
+      margin-bottom: 1.15em;
+      text-indent: 1.4em;
+    }
+
+    .letter-scroll p:first-of-type {
+      text-indent: 0;
+    }
+
+    .letter-scroll p:first-of-type::first-letter {
+      font-size: 2.6rem;
+      font-weight: 600;
+      color: var(--seal-color);
+      float: left;
+      line-height: 0.85;
+      margin-right: 8px;
+      margin-top: 4px;
+    }
+
+    .letter-scroll h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      font-style: italic;
+      color: var(--seal-color);
+      margin: 1.4em 0 0.45em;
+      border-left: 3px solid var(--seal-color);
+      padding-left: 12px;
+    }
+
+    .letter-scroll .closing-phrase {
+      margin-top: 1.6em;
+      text-indent: 0;
+      font-weight: 600;
+      font-style: italic;
+      text-align: center;
+      color: var(--seal-color);
+      letter-spacing: 0.08em;
+      font-size: 1.35rem;
+    }
+
+    .letter-footer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--paper-border);
+      display: flex;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+
+    .close-btn {
+      background: var(--seal-color);
+      color: #fcfaf6;
+      border: none;
+      padding: 9px 22px;
+      border-radius: 5px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.2s ease;
+    }
+
+    .close-btn:hover {
+      background: var(--seal-highlight);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 520px) {
+      .envelope-wrapper {
+        width: 300px;
+        height: 195px;
+      }
+      .envelope-flap {
+        height: 110px;
+      }
+      .wax-seal {
+        top: 80px;
+      }
+      .letter {
+        padding: 20px 18px;
+        height: 88vh;
+      }
+      .letter-scroll {
+        font-size: 1.12rem;
+        padding-right: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="envelope-stage">
+    <div class="envelope-wrapper" id="envelope">
+      <div class="envelope-back"></div>
+      <div class="envelope-pocket"></div>
+      <div class="envelope-flap"></div>
+      <div class="wax-seal" title="Abrir carta">A</div>
+    </div>
+    <p class="tap-instruction">Toca el sello del sobre para abrir la carta</p>
+  </div>
+
+  <div class="letter-overlay" id="letterOverlay">
+    <article class="letter" onclick="event.stopPropagation()">
+      <header class="letter-header">
+        <span class="letter-title">Para Adri</span>
+        <span class="scroll-hint">Desliza para leer</span>
+      </header>
+
+      <div class="letter-scroll" id="letterScroll">
+        <p>Hola, Adri. Si lees esto, gracias. Vengo aquí delante de ti para hablar de distintas cosas que no he alcanzado a decirte o que simplemente no te he dicho. Si te preguntas por qué vuelvo a hacer otra carta, es porque quiero que mis mensajes y palabras te transmitan toda la sinceridad y honestidad con la que estoy hablando en cada letra, palabra, oración y párrafo. Por eso estoy aquí de nuevo.</p>
+
+        <p>Tengo muchas cosas que decirte y contarte. Sé que es difícil, primero que nada, ya que si bien te ando pidiendo una oportunidad más, no es para dañarte, volver a lo mismo ni recurrir a los mismos errores y acciones. No es así, ya que hoy será distinto. Dirás tú: "¿Por qué será distinto si terminó mal?". Porque esta vez yo te lo aseguro, te lo prometo y te lo juro. Sé que no pude ser el primero con quien empezaste, ni el segundo; y lo mismo, no seré el primero a quien tú perdonaste y tampoco el segundo. Pero sí quiero ser el primero en que de verdad haga realidad cada palabra dicha, el que de verdad aproveche esa segunda oportunidad sin desperdiciarla como los demás.</p>
+
+        <p>Y tú dirás: "¿Qué tiene que ver?". Es para entender que yo sí cambié, aprendí de mis errores y quiero volver a intentarlo una vez más, donde todo será distinto. Errores tendremos tú y yo; mas sin embargo, será distinto porque, por más mínimo que sea el error, hay que tratarlo en el mismo instante, sin importar el tiempo, lugar, hora ni fecha, ya que eso fue lo que nos mató: la falta de comunicación por mi parte.</p>
+
+        <p>Me refiero al hecho de no preguntarte si estabas bien, decirte lo mucho que te amo y lo agradecido que estoy contigo; un audio, una nota o un mensaje que te inspire a seguir adelante intentando y tratando. Además de haber sido el egoísta que trató de cuidarte, pero sin preguntar si realmente tú querías eso, si tú deseabas eso y de la forma en que mi persona lo estaba haciendo, además de ser la persona explosiva que se enojaba por todo sin razón aparente.</p>
+
+        <p>Y tus errores fueron el guardarte cómo realmente te sentías y qué querías; eso, sumado a mi falta de comunicación, hizo que pasara lo que pasó. El no preocuparnos o decirnos si realmente estábamos bien, o el hecho de que cada error mínimo simplemente lo guardábamos y no lo comunicábamos por miedo a que yo me enojara o a que terminara en pelea. Eso fue lo que se fue acumulando poco a poco hasta estallar, en donde tomaste un acto de impulso en el que pasó lo que pasó, pero sin dejar explicar, sin dejar de intentarlo, tratar y hablar, sino que simplemente pasó.</p>
+
+        <p>Pero a pesar de eso, ¿sabes algo? Aunque pasó eso, hay algo que no se destruyó y fue la confianza. Porque si hubiéramos perdido eso, en este preciso momento no estaríamos uno con el otro intercambiando un par de palabras. La confianza no se destruyó porque yo puse en ti eso y tú en mí; y a pesar de todo fue algo que no se destruyó y que pudo ser un error mayor, por no decir el fin, en donde a ti te salían a cada rato declaraciones y, por mi lado, el hecho de rechazar a personas.</p>
+
+        <p>Como una vez que fue literalmente lo más grave que pasó: una cuenta me escribió de la nada y me dijo de una "sé mi novio", y le dije que no, que tenía relación a distancia. Esa cuenta siguió insistiendo más y más al punto que me dijo que no le importaba, que ella no se daría cuenta y que podría ser yo su novio también. Como cualquier persona pude haber cedido; yo no, no soy así, simplemente le dije que no y la bloquee. Y el caso más evidente, donde tu prima se me declaró y, a pesar de que me dijo "no le digas a Adri", fue lo primero que hice: decírtelo. No para demostrar que soy un buen hombre ni para quedar bien, sino para demostrar que tu confianza en mí era correcta, y lo mismo mi confianza en ti.</p>
+
+        <p>Ahí, en ese preciso momento, es donde te das cuenta de que errores siempre habrá, sin importar quién sea; pueden ser famosos, influencers, jugadores, cantantes y demás, y aun así hay errores, hay discusiones por cosas mínimas y peleas por detalles pequeños, pero es algo normal. Cada relación tiene tres etapas: el enamoramiento, la etapa más difícil que es la prueba, y la última, el amor verdadero, la cual es la más bella de todas.</p>
+
+        <h3>El Enamoramiento</h3>
+        <p>Es la primera etapa en la que tú te esfuerzas en ganarte a esa persona con presentes, salidas, detalles, acciones y frases que te hacen creer cosas hermosas con ella, en donde ves cómo es la persona, sus sentimientos, acciones y cosas pequeñas que te hacen sentir enamoramiento.</p>
+
+        <h3>La Prueba</h3>
+        <p>Es la etapa en donde ya llevan cierto tiempo, donde ya se conocen mejor y bien, pero es la más dura y difícil porque ahí es donde empieza la verdadera prueba: donde todo son peleas, problemas, malos entendidos, errores y donde uno siente que ya no siente nada por la otra persona; donde todo se vuelve más una rutina que una relación, donde tú no sabes qué hacer y poco a poco te vas cansando, aislando emocionalmente y agüitando; donde realmente conoces más a fondo a la persona, pero ahí, en ese momento, es donde todos fracasan, donde todos terminan por no saber llevar las cosas y no saber cómo tratarlo.</p>
+
+        <h3>El Amor Real</h3>
+        <p>Y llegamos a la última etapa, donde es la más difícil de lograr y alcanzar, no solo por el tiempo que se necesita para llegar a ella, sino también por el nivel de madurez que se requiere. Es donde los problemas, errores y faltas quedan de lado, donde esas fallas se tratan con bien, donde de verdad ya no es enamoramiento, sino amor: un amor que es mutuo sin importar las fallas, porque gracias a esos errores es donde ahora están o han llegado, y donde ya están destinados a más.</p>
+
+        <p>Y es ahí precisamente donde nos falló: el dejar que un error de un acto de impulso, la falta de comunicación, el que todo se sintiera una rutina, el egoísmo y la retención de sentimientos, emociones, hechos, errores y preguntas nos llevaran a un acto de impulso para acabar con todo sin siquiera preguntar: "¿Realmente tuve que haber actuado así?", sin dejar explicar, sin dejar hablar ni dejar de tratar.</p>
+
+        <p>Por mi parte, es cierto que actué mal; ser egoísta, enojado, retener mis emociones y sentimientos y la falta de comunicación influyeron a que todo acabara así. Aunque varias veces yo decía "¿Cómo estás?" o "¿Cómo te sientes?", solo recibía como respuesta un "estoy bien", mas sin embargo no era así, y lo mismo para mí. A pesar de nuestra edad y mentalidad, somos dos adolescentes a los que nos falta mucho por aprender, mas sin embargo fue por unos errores que se podían tratar y explicar; y no fue la confianza, ya que, siendo sincero, si hubiera sido la confianza, ni yo estaría aquí mismo delante de ti ni tú tampoco.</p>
+
+        <p>Con la falta de comunicación me refiero no solo a no comunicarnos cómo realmente nos sentimos, sino también a ciertas acciones, y tengo muchas que contarte. Hay cosas que se deben a la falta de comunicación, y para mejorarlas o tener mejor comunicación te cuento una de ellas: yo tenía un plan para este fin de año, el cual era una sorpresa. El problema fue no decirte que tenía una sorpresa, aunque quedaras con la duda e inquietud de querer saber y estuvieras ansiosa por ello; ese fue mi error, y siento que tú pensabas que era mi falta de atención y comunicación.</p>
+
+        <p>Lo que estaba haciendo en conjunto con unos amigos —a los cuales les agradezco— era una página web de nosotros en donde tú, yo y quien fuera pudiera acceder y ver nuestra linda historia, donde pudieran ver tus cartas, dibujos, mensajes y demás, todo por apartados. No solo eso, sino un resumen de momentos, y el mural —que no sé si te gustó—, para el cual tenía una idea especial en colaboración con mis amigos: que pudieras ver la imagen y al darle clic a cada dibujo te soltara una breve explicación sobre qué significa ese dibujo para mí, además de poder ampliar la imagen y ver a detalle los dibujitos.</p>
+
+        <p>Así podrías ver tus cartas, mis cartas y ver el repositorio de códigos que yo te realicé, así como cosas de videojuegos favoritos, gustos y demás, todo en un servidor —es decir, un alojamiento en internet— reforzado para que nadie viniera y lo arruinara. Por esto también estaba cansado al esforzarme, y esos pocos códigos, como uno que tengo ya en internet, es lo que quedó: un vago recuerdo y un fugaz proyecto que no vio la luz, que quedó a medias y se apagó. Hoy ya se desmoronó todo, el servidor se apagó y algunas fotos están en mi otro teléfono. Mi error fue no decírtelo porque quería que fuera una sorpresa, algo que tú pudieras visitar cada vez que quisieras, además de añadir minijuegos para poder jugar tú y yo sobre las cosas que nos gustan y lo que hacemos.</p>
+
+        <p>Y te preguntarás cómo por qué: también añadiría una historia que se iría actualizando con el paso del tiempo, en donde se agregaría más contenido en un libro llamado <em>"El amor de mis ojos"</em>, en donde iría de principio a fin cómo sucedió lo de nosotros. Esto lo hice pensando en ti, que te gusta leer y escribir, pero esta vez sería yo quien haría eso: escribir la historia con palabras mías, mas sin embargo tú dando tu opinión y teniendo el poder de corregirla. Son cosas que son lindas, pero la falta de comunicación hizo pensar que todo estaba siendo rutinario y pasó lo que pasó.</p>
+
+        <p>Sé que mi personalidad caótica y mis actitudes fueron más un error, y que fui más un obstáculo en tu mente que algo bueno. En el fondo solo soy un simple niño que fue rechazado, que fue agarrado como última opción, donde me dejaron con el amor en las manos y me juzgaron porque quería como una persona vieja, como algo antiguo, alguien anticuado. De ahí mi personalidad fría, caótica y graciosa; aunque por dentro me podría estar muriendo, por fuera no aparentaba estar mal.</p>
+
+        <p>Si ves, yo tengo un gran odio al romance, ya sea género literario o cinematográfico, y lo odio porque alguna vez fui el que se creyó y quería algo así como eso, donde eran parejas felices, y yo creí en eso y quería eso. Lo de <em>Crepúsculo</em> y demás a mí me parece cursi, sí, mas sin embargo me gusta; no por la película en sí, sino por lo que genera y por lo que se ve: el "hasta donde llega por el amor de una persona", donde se ven las acciones que toma alguien al amar a otra persona y ver cómo se supera a sí mismo para seguir adelante y seguir con esa persona. Al darme cuenta de que casi no hay personas así hoy en día me fui desilusionando y oculté eso; aunque te diga que odio leer y escribir, yo fui un poeta, me gustaba hacer poemas y escribir versos donde se expresa lo que uno siente, mas sin embargo todo eso fue quedando oculto al darme cuenta de que no había personas así... hasta que apareciste tú. Tenías pareja y lo demás es historia.</p>
+
+        <p>Hay cosas que no hice no por miedo o pena, sino por el pensamiento de poder perjudicarte a ti. Un ejemplo fue cuando me quería poner tu foto de perfil en WhatsApp, mas sin embargo me dijiste que no sabías, y por no querer afectarte no lo hice, y quizá te causó alguna decepción. ¿Sabes qué hice sin preguntarte, sin decirte nada y sin consultarte? Me puse tu foto de perfil en Instagram. Cualquiera puede verlo como un gesto lindo y ya, o como algo tonto; yo lo vi como una oportunidad, ya que yo sí quería, y sin importar tu opinión lo hice. No sé si a ti te gustó, pero a mí sí, y lo hice no porque era un deseo tuyo, sino de corazón, porque mi corazón quería sorprenderte.</p>
+
+        <p>Ahí es donde uno se da cuenta de que, a pesar de los errores que tenga, sigue tratando de dar todo de sí mismo; mas sin embargo los factores que pasaron terminaron afeando todo y, como toda relación, quedándose en la etapa más común, la segunda etapa: "La Prueba".</p>
+
+        <p>Por eso estoy aquí, Adri, porque terminó por algo que pudo ser tratado y explicado, porque prefiero estar pidiendo una oportunidad más sabiendo que algo de lo más importante no se destruyó: la confianza. Sé que en este poco tiempo he aprendido cosas en las cuales yo estaba equivocado, y quiero una oportunidad más; no para volver a lo que teníamos ni recurrir a lo anterior, sino para volver a reconstruirlo desde cero, empezando poco a poco, conociéndote de nuevo sin importar si eso tú y yo ya lo sabemos, ya que de eso se trata empezar desde cero. Y solo te pido eso...</p>
+
+        <p class="closing-phrase">CONFÍA EN MÍ OTRA VEZ.</p>
+      </div>
+
+      <footer class="letter-footer">
+        <button class="close-btn" id="closeBtn">Guardar carta en el sobre</button>
+      </footer>
+    </article>
+  </div>
+
+  <script>
+    const envelope = document.getElementById('envelope');
+    const closeBtn = document.getElementById('closeBtn');
+    const letterScroll = document.getElementById('letterScroll');
+
+    envelope.addEventListener('click', () => {
+      document.body.classList.add('is-open');
+    });
+
+    closeBtn.addEventListener('click', () => {
+      document.body.classList.remove('is-open');
+      setTimeout(() => {
+        letterScroll.scrollTop = 0;
+      }, 500);
+    });
+  </script>
+</body>
+</html>
